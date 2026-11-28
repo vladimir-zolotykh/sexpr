@@ -2,9 +2,20 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 
-from typing import Iterator
+from typing import Iterator, Callable
 from node import Node, Plus, Minus, Div, Mul, Num
-from iter_tokens import Token, iter_tokens, NUM, PLUS, MINUS, MUL, DIV, LPAREN, RPAREN
+from iter_tokens import (
+    Symbol,
+    Token,
+    iter_tokens,
+    NUM,
+    PLUS,
+    MINUS,
+    MUL,
+    DIV,
+    LPAREN,
+    RPAREN,
+)
 
 
 class Parser:
@@ -21,14 +32,14 @@ class Parser:
         res: Node = self.term()
         while (tok := self.tok) and tok in (PLUS, MINUS):
             self._consume()
-            res = (Plus if tok == PLUS else Minus)(res, self.term())
+            res = {PLUS: Plus, MINUS: Minus}[tok.sym](res, self.term())
         return res
 
     def term(self) -> Node:
         res: Node = self.factor()
         while (tok := self.tok) and tok in (MUL, DIV):
             self._consume()
-            res = (Mul if tok == MUL else Div)(res, self.factor())
+            res = {MUL: Mul, DIV: Div}[tok.sym](res, self.term())
         return res
 
     def factor(self) -> Node:

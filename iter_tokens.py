@@ -22,6 +22,9 @@ class Symbol:
             sym = cls._symbols[name]
         return sym
 
+    def __hash__(self):
+        return hash(self.name)
+
     def __eq__(self, other) -> bool:
         if isinstance(other, type(self)):
             return self.name == other.name
