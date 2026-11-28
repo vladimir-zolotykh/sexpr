@@ -5,7 +5,7 @@ import pytest
 
 def test_parser_node():
     n: Node = Parser().parse("2 + (3 * 4) + 5")
-    assert str(n) == "Plus(Plus(NUM(2), Mul(NUM(3), NUM(4))), NUM(5))"
+    assert str(n) == "Plus(Plus(2.0, Mul(3.0, 4.0)), 5.0)"
 
 
 @pytest.mark.parametrize(
