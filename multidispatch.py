@@ -65,10 +65,10 @@ def show_types(func):
         for k, v in sig.parameters.items():
             if k == "self":
                 continue
+            a = v.annotation.__name__
             if v.default is not _empty and k not in bound.arguments:
-                alist.append(f"{v.annotation.__name__}[{v.default}]")
-            else:
-                alist.append(v.annotation.__name__)
+                a += f"[{v.default}]"
+            alist.append(a)
         fname = func.__name__ + "-" + "-".join(alist)
         print(f"{fname}{args}")
         res = func(self, *args, **kwargs)
