@@ -15,7 +15,7 @@ class MultiDict(dict):
 
 
 class MultiMethod:
-    def __init__(self, name):
+    def __init__(self):
         self.methods = {}
 
     def __get__(self, instance, owner):
@@ -31,15 +31,15 @@ class MultiMethod:
                 continue
             if v.annotation is _empty:
                 raise TypeError(f"{k} all parameters must be annotated")
-            typ = typ + v.annotation
             if v.default is not _empty:
                 self.methods[typ] = method
+            typ = typ + (v.annotation,)
         self.methods[typ] = method
 
     def __call__(self, *args, **kwargs):
         if kwargs:
             raise TypeError(f"{kwargs} not supported")
-        typ = (type(arg) for arg in args[1:])
+        typ = tuple(type(arg) for arg in args[1:])
         return self.methods[typ](*args)
 
 
@@ -55,12 +55,15 @@ class MultiDispatch(metaclass=MultiMeta):
 
 class Box(MultiDispatch):
     def add(self, x: int, y: int) -> int:
-        pass
+        print(f"add-int-int({x}, {y})")
+        return x + y
 
     def add(self, x: float, y: float = 3.5) -> float:  # noqa: F811
+        print(f"add-float-float({x}, {y})")
         return x + y
 
     def add(self, x: str, y: str) -> str:  # noqa: F811
+        print(f"add-str-str({x}, {y})")
         return x + y
 
 
