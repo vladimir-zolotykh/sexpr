@@ -3,6 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from types import MethodType
 from inspect import signature, _empty
+from functools import wraps
 
 
 class MultiDict(dict):
@@ -53,17 +54,42 @@ class MultiDispatch(metaclass=MultiMeta):
     pass
 
 
+def show_types(func):
+    sig = signature(func)
+
+    @wraps(func)
+    def wrapper(self, *args, **kwargs):
+        bound = sig.bind(self, *args, **kwargs)
+        alist = []
+        for k, v in sig.parameters.items():
+            if k == "self":
+                continue
+            if v.default is not _empty and k not in bound.arguments:
+                alist.append(f"{v.annotation.__name__}[{v.default}]")
+            else:
+                alist.append(v.annotation.__name__)
+        fname = func.__name__ + "-" + "-".join(alist)
+        print(f"{fname}{args}")
+        res = func(self, *args, **kwargs)
+        return res
+
+    return wrapper
+
+
 class Box(MultiDispatch):
+    @show_types
     def add(self, x: int, y: int) -> int:
-        print(f"add-int-int({x}, {y})")
+        # print(f"add-int-int({x}, {y})")
         return x + y
 
+    @show_types
     def add(self, x: float, y: float = 3.5) -> float:  # noqa: F811
-        print(f"add-float-float({x}, {y})")
+        # print(f"add-float-float({x}, {y})")
         return x + y
 
+    @show_types
     def add(self, x: str, y: str) -> str:  # noqa: F811
-        print(f"add-str-str({x}, {y})")
+        # print(f"add-str-str({x}, {y})")
         return x + y
 
 
