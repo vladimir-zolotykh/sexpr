@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# PYTHON_ARGCOMPLETE_OK
+from types import MethodType
+from inspect import signature, _empty
+
+
+class MultiDict(dict):
+    def __setitem__(self, key, val):
+        if key[:2] == "__" and key[-2:] == "__":
+            super().__setitem__(key, val)
+        else:
+            self.setdefault(key, MultiMethod())
+            self[key].register(val)
+
+
+class MultiMethod:
+    def __init__(self, name):
+        self.methods = {}
+
+    def __get__(self, instance, owner):
+        if instance is None:
+            return self
+        return MethodType(self, instance)
+
+    def register(self, method):
+        sig = signature(method)
+        typ = ()
+        for k, v in sig.parameters.items():
+            if k == "self":
+                continue
+            if v.annotation is _empty:
+                raise TypeError(f"{k} all parameters must be annotated")
+            typ = typ + v.annotation
+            if v.default is not _empty:
+                self.methods[typ] = method
+        self.methods[typ] = method
+
+    def __call__(self, *args, **kwargs):
+        if kwargs:
+            raise TypeError(f"{kwargs} not supported")
+        typ = (type(arg) for arg in args[1:])
+        return self.methods[typ](*args)
+
+
+class MultiMeta(type):
+    @classmethod
+    def __prepare__(mcs, name, bases, /, **kwargs):
+        return MultiDict()
+
+
+class MultiDispatch(metaclass=MultiMeta):
+    pass
+
+
+class Box(MultiDispatch):
+    def add(self, x: int, y: int) -> int:
+        pass
+
+    def add(self, x: float, y: float = 3.5) -> float:  # noqa: F811
+        return x + y
+
+    def add(self, x: str, y: str) -> str:  # noqa: F811
+        return x + y
+
+
+if __name__ == "__main__":
+    b = Box()
+    b.add(1, 12)
+    b.add(1.0, 12.0)
+    b.add(10.0)
+    b.add("a", "bc")
