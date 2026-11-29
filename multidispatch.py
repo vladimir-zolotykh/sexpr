@@ -4,6 +4,7 @@
 from types import MethodType
 from inspect import signature, _empty
 from functools import wraps
+from textwrap import dedent
 
 
 class MultiDict(dict):
@@ -91,6 +92,22 @@ class Box(MultiDispatch):
     def add(self, x: str, y: str) -> str:  # noqa: F811
         # print(f"add-str-str({x}, {y})")
         return x + y
+
+
+def test_box_add(capsys):
+    b = Box()
+    b.add(1, 12)
+    b.add(1.0, 12.0)
+    b.add(10.0)
+    b.add("a", "bc")
+    assert capsys.readouterr().out == dedent(
+        """\
+add-int-int(1, 12)
+add-float-float(1.0, 12.0)
+add-float-float[3.5](10.0,)
+add-str-str('a', 'bc')
+"""
+    )
 
 
 if __name__ == "__main__":
