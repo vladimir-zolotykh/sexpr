@@ -23,6 +23,11 @@ class Visitor(MultiDispatch):
         return self.visit(n.left) / self.visit(n.right)
 
 
+def test_visitor():
+    n: Node = Parser().parse("2 + (3 * 4) + 5")
+    assert Visitor().visit(n) == 19.0
+
+
 if __name__ == "__main__":
     n: Node = Parser().parse("2 + (3 * 4) + 5")
     print(Visitor().visit(n))
