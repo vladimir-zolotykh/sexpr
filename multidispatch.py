@@ -80,17 +80,14 @@ def show_types(func):
 class Box(MultiDispatch):
     @show_types
     def add(self, x: int, y: int) -> int:
-        # print(f"add-int-int({x}, {y})")
         return x + y
 
     @show_types
     def add(self, x: float, y: float = 3.5) -> float:  # noqa: F811
-        # print(f"add-float-float({x}, {y})")
         return x + y
 
     @show_types
     def add(self, x: str, y: str) -> str:  # noqa: F811
-        # print(f"add-str-str({x}, {y})")
         return x + y
 
 
