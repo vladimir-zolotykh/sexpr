@@ -28,19 +28,19 @@ class Parser:
         self._advance()
         return self.expr()
 
-    def expr(self) -> Node:
-        res: Node = self.term()
-        while (tok := self.tok) and tok in (PLUS, MINUS):
+    def do_while(self, method, syms):
+        sym_to_cls = {PLUS: Plus, MINUS: Minus, MUL: Mul, DIV: Div}
+        res: Node = method()
+        while (tok := self.tok) and tok in syms:
             self._consume()
-            res = {PLUS: Plus, MINUS: Minus}[tok.sym](res, self.term())
+            res = sym_to_cls[tok.sym](res, method())
         return res
 
+    def expr(self) -> Node:
+        return self.do_while(self.term, (PLUS, MINUS))
+
     def term(self) -> Node:
-        res: Node = self.factor()
-        while (tok := self.tok) and tok in (MUL, DIV):
-            self._consume()
-            res = {MUL: Mul, DIV: Div}[tok.sym](res, self.term())
-        return res
+        return self.do_while(self.factor, (MUL, DIV))
 
     def factor(self) -> Node:
         if self.tok == LPAREN:
