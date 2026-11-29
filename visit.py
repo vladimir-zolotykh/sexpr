@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from multidispatch import MultiDispatch
-from Node import Node, Num, Plus, Minus, Mul, Div
+from node import Node, Num, Plus, Minus, Mul, Div
 from parser import Parser
 
 
-class Visitor(metaclass=MultiDispatch):
+class Visitor(MultiDispatch):
     def visit(self, n: Num) -> float:
         return float(n.val)
 
