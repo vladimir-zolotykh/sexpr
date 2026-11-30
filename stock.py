@@ -83,6 +83,23 @@ class Stock:
         self.price = price
 
 
+def test_shares():
+    class Stock:
+        shares = UnsignedInteger()
+
+        def __init__(self, shares):
+            self.shares = shares
+
+    s = Stock(50)
+    assert s.shares == 50
+    with pytest.raises(TypeError, match="'a lot' must be of type <class 'int'>"):
+        s.shares = "a lot"
+    with pytest.raises(ValueError, match="-10 must be above 0"):
+        s.shares = -10
+    with pytest.raises(TypeError, match="10.3 must be of type <class 'int'>"):
+        s.shares = 10.3
+
+
 def test_price():
     class Stock:
         price = UnsignedFloat()
