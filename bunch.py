@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+import pytest
 import warnings
 
 
@@ -53,6 +54,13 @@ def test_person():
     assert str(bob) == "Person(age=38)"
     max = Person(name="Max", age=40, salary=48000)
     assert str(max) == "Person(name='Max', age=40, salary=48000)"
+
+
+def test_person_not_used():
+    with pytest.raises(
+        UserWarning, match="{'position': 'Senior Python Developer'}: provided, not used"
+    ):
+        Person(name="bob", position="Senior Python Developer")
 
 
 if __name__ == "__main__":
