@@ -18,7 +18,7 @@ class BunchMeta(type):
                 warnings.warn(f"{kwargs}: provided, not used")
 
         def __repr__(self):
-            args = ",".join(
+            args = ", ".join(
                 f"{k}={v2!r}"
                 for k, v in defaults.items()
                 if v != (v2 := getattr(self, k))
@@ -44,6 +44,15 @@ class Person(Bunch):
     name = "Bob"
     age = 37
     salary = 12000
+
+
+def test_person():
+    bob = Person()
+    assert str(bob) == "Person()"
+    bob = Person(age=38)
+    assert str(bob) == "Person(age=38)"
+    max = Person(name="Max", age=40, salary=48000)
+    assert str(max) == "Person(name='Max', age=40, salary=48000)"
 
 
 if __name__ == "__main__":
