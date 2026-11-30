@@ -56,7 +56,7 @@ class Sized(Field):
 
     def validate(self, val):
         if len(val) > self.size:
-            raise ValueError(f"{val!r} must have {self.size} char(s) or less")
+            raise ValueError(f"{val!r} must have {self.size} chars or less")
         super().validate(val)
 
 
@@ -81,6 +81,19 @@ class Stock:
         self.name = name
         self.shares = shares
         self.price = price
+
+
+def test_name():
+    class Stock:
+        name = SizedString(size=8)
+
+        def __init__(self, name):
+            self.name = name
+
+    s = Stock("ACME")
+    assert s.name == "ACME"
+    with pytest.raises(ValueError, match="'ABRACADABRA' must have 8 chars or less"):
+        s.name = "ABRACADABRA"
 
 
 def test_shares():
