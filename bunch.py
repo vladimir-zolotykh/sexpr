@@ -31,7 +31,7 @@ class BunchMeta(type):
         for key, val in clsdict.items():
             if key[:2] == "__" and key[-2:] == "__":
                 if key in newdict:
-                    raise TypeError(f"{key}: not allowed to override")
+                    raise TypeError(f"{key}: cannot be overridden")
                 newdict[key] = val
             else:
                 defaults[key] = val
@@ -49,7 +49,7 @@ class Person(Bunch):
 
 
 def test_person_not_allowed_to_override():
-    with pytest.raises(TypeError, match="__init__: not allowed to override"):
+    with pytest.raises(TypeError, match="__init__: cannot be overridden"):
 
         class Person(Bunch):
             def __init__(self):
