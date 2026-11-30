@@ -48,6 +48,14 @@ class Person(Bunch):
     salary = 12000
 
 
+def test_person_not_allowed_to_override():
+    with pytest.raises(TypeError, match="__init__: not allowed to override"):
+
+        class Person(Bunch):
+            def __init__(self):
+                pass
+
+
 def test_person():
     bob = Person()
     assert str(bob) == "Person()"
