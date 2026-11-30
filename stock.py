@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from abc import ABC, abstractmethod
+import pytest
 
 
 class Field(ABC):
@@ -25,7 +26,7 @@ class Field(ABC):
 class Typed(Field):
     def validate(self, val):
         if not isinstance(val, self.expected):
-            raise TypeError(f"{val!r} must be of type {self.expected}")
+            raise TypeError(f"{val!r} must be of type {self.expected!r}")
         super().validate(val)
 
 
@@ -44,7 +45,7 @@ class Integer(Typed):
 class Unsigned(Field):
     def validate(self, val):
         if not (val > 0):
-            raise ValueError(f"{val!r} must be 0 or above")
+            raise ValueError(f"{val!r} must be above 0")
         super().validate(val)
 
 
@@ -80,6 +81,23 @@ class Stock:
         self.name = name
         self.shares = shares
         self.price = price
+
+
+def test_price():
+    class Stock:
+        price = UnsignedFloat()
+
+        def __init__(self, price):
+            self.price = price
+
+    s = Stock(91.1)
+    assert s.price == 91.1
+    with pytest.raises(TypeError, match="'too much' must be of type <class 'float'>"):
+        s.price = "too much"
+    with pytest.raises(ValueError, match="-20.0 must be above 0"):
+        s.price = -20.0
+    with pytest.raises(TypeError, match="30 must be of type <class 'float'>"):
+        s.price = 30
 
 
 if __name__ == "__main__":
