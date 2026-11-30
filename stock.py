@@ -22,7 +22,7 @@ class Field(ABC):
         pass
 
 
-def Typed(Field):
+class Typed(Field):
     def validate(self, val):
         if not isinstance(val, self.expected):
             raise TypeError(f"{val!r} must be of type {self.expected}")
@@ -72,9 +72,9 @@ class UnsignedFloat(Float, Unsigned):
 
 
 class Stock:
-    name = SizedString("name", size=8)
-    shares = UnsignedInteger("shares")
-    price = UnsignedFloat("price")
+    name = SizedString(size=8)
+    shares = UnsignedInteger()
+    price = UnsignedFloat()
 
     def __init__(self, name, shares, price):
         self.name = name
