@@ -16,7 +16,8 @@ class BunchMeta(type):
                 else:
                     setattr(self, key, val)
             if kwargs:
-                warnings.warn(f"{kwargs}: provided, not used")
+                args = ", ".join(f"{a!r}" for a in kwargs)
+                warnings.warn(f"{args}: arguments provided, but not used")
 
         def __repr__(self):
             args = ", ".join(
@@ -58,7 +59,7 @@ def test_person():
 
 def test_person_not_used():
     with pytest.raises(
-        UserWarning, match="{'position': 'Senior Python Developer'}: provided, not used"
+        UserWarning, match="'position': arguments provided, but not used"
     ):
         Person(name="bob", position="Senior Python Developer")
 
