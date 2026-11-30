@@ -8,13 +8,14 @@ class BunchMeta(type):
     def __new__(mcls, clsname, bases, clsdict):
         defaults = {}
 
-        def __init__(self, *kwargs):
+        def __init__(self, **kwargs):
             for key, val in defaults.items():
                 if newval := kwargs.pop(key, None):
                     setattr(self, key, newval)
                 else:
                     setattr(self, key, val)
-            warnings.warn(f"{kwargs}: provided, not used")
+            if kwargs:
+                warnings.warn(f"{kwargs}: provided, not used")
 
         def __repr__(self):
             args = ",".join(
@@ -22,7 +23,7 @@ class BunchMeta(type):
                 for k, v in defaults.items()
                 if v != (v2 := getattr(self, k))
             )
-            return f"{type(self).__name__}{args}"
+            return f"{type(self).__name__}({args})"
 
         newdict = {"__slots__": defaults, "__init__": __init__, "__repr__": __repr__}
         for key, val in clsdict.items():
