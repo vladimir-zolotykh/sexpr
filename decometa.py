@@ -6,6 +6,17 @@ from node import Node, Num, Plus, Minus, Mul, Div
 from parser import Parser
 
 
+class MultiDict(dict):
+    def __setitem__(self, key, val):
+        if key[:2] == "__" and key[-2:] == "__":
+            super().__setitem__(key, val)
+        else:
+            sig = signature(val)
+            suffix = sig.parameters["n"].annotation.__name__
+            newkey = f"{key}_{suffix}"
+            super().__setitem__(newkey, val)
+
+
 class DecoMeta(type):
     def __new__(mcls, clsname, bases, clsdict):
         def visit(self, n):
@@ -16,17 +27,12 @@ class DecoMeta(type):
             else:
                 raise TypeError(f"{name} not found")
 
-        newdict = {}
-        for key, val in clsdict.items():
-            if key[:2] == "__" and key[-2:] == "__":
-                newdict[key] = val
-            else:
-                sig = signature(val)
-                suffix = sig.parameters["n"].annotation.__name__
-                newname = f"{key}_{suffix}"
-                newdict[newname] = val
-        newdict["visit"] = visit
-        return super().__new__(mcls, clsname, bases, newdict)
+        clsdict["visit"] = visit
+        return super().__new__(mcls, clsname, bases, clsdict)
+
+    @classmethod
+    def __prepare__(mcs, name, bases, /, **kwargs):
+        return MultiDict()
 
 
 class Deco(metaclass=DecoMeta):
