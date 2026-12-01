@@ -8,10 +8,13 @@ from parser import Parser
 
 class DecoMeta(type):
     def __new__(mcls, clsname, bases, clsdict):
-        def dispatch(self, n):
-            type_name = type(n).__name__
-            method_name = f"visit_{type_name}"
-            return getattr(self, method_name)(n)
+        def visit(self, n):
+            name = f"visit_{type(n).__name__}"
+            method = getattr(self, name, None)
+            if method:
+                return method(n)
+            else:
+                raise TypeError(f"{name} not found")
 
         newdict = {}
         for key, val in clsdict.items():
@@ -21,8 +24,8 @@ class DecoMeta(type):
                 sig = signature(val)
                 suffix = sig.parameters["n"].annotation.__name__
                 newname = f"{key}_{suffix}"
-                newdict[newname] = dispatch
-        newdict["visit"] = dispatch
+                newdict[newname] = val
+        newdict["visit"] = visit
         return super().__new__(mcls, clsname, bases, newdict)
 
 
