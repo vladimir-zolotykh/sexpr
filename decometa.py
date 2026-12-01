@@ -17,10 +17,12 @@ class DecoMeta(type):
         for key, val in clsdict.items():
             if key[:2] == "__" and key[-2:] == "__":
                 newdict[key] = val
-            sig = signature(val)
-            suffix = sig.parameters["n"].annotation.__name__
-            newname = f"{key}_{suffix}"
-            newdict[newname] = dispatch
+            else:
+                sig = signature(val)
+                suffix = sig.parameters["n"].annotation.__name__
+                newname = f"{key}_{suffix}"
+                newdict[newname] = dispatch
+        newdict["visit"] = dispatch
         return super().__new__(mcls, clsname, bases, newdict)
 
 
