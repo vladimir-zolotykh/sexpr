@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+from itertools import islice
 from inspect import signature
 from node import Node, Num, Plus, Minus, Mul, Div
 from parser import Parser
@@ -10,9 +11,11 @@ class MultiDict(dict):
     def __setitem__(self, key, val):
         if key[:2] == "__" and key[-2:] == "__":
             super().__setitem__(key, val)
+        elif key == "_visit":
+            super().__setitem__("visit", val)
         else:
-            sig = signature(val)
-            suffix = sig.parameters["n"].annotation.__name__
+            it = iter(signature(val).parameters.values())
+            suffix = next(islice(it, 1, 2)).annotation.__name__
             newkey = f"{key}_{suffix}"
             super().__setitem__(newkey, val)
 
@@ -27,7 +30,7 @@ class DecoMeta(type):
             else:
                 raise TypeError(f"{name} not found")
 
-        clsdict["visit"] = visit
+        clsdict["_visit"] = visit
         return super().__new__(mcls, clsname, bases, clsdict)
 
     @classmethod
