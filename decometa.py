@@ -10,9 +10,9 @@ from parser import Parser
 class MultiDict(dict):
     def __setitem__(self, key, val):
         if key[:2] == "__" and key[-2:] == "__":
+            if "visit" in key:
+                key = "visit"
             super().__setitem__(key, val)
-        elif key == "_visit":
-            super().__setitem__("visit", val)
         else:
             it = iter(signature(val).parameters.values())
             suffix = next(islice(it, 1, 2)).annotation.__name__
@@ -30,7 +30,7 @@ class DecoMeta(type):
             else:
                 raise TypeError(f"{name} not found")
 
-        clsdict["_visit"] = visit
+        clsdict["__visit__"] = visit
         return super().__new__(mcls, clsname, bases, clsdict)
 
     @classmethod
