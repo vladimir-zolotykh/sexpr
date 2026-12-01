@@ -15,19 +15,19 @@ class Visitor:
         raise TypeError(f"{self.method_name} not found")
 
     def visit_Num(self, n: Num) -> float:
-        pass
+        return float(n.val)
 
     def visit_Plus(self, n: Plus) -> float:
-        self.visit(n.left) + self.visit(n.right)
+        return self.visit(n.left) + self.visit(n.right)
 
     def visit_Minus(self, n: Minus) -> float:
-        self.visit(n.left) + self.visit(n.right)
+        return self.visit(n.left) + self.visit(n.right)
 
     def visit_Mul(self, n: Mul) -> float:
-        self.visit(n.left) * self.visit(n.right)
+        return self.visit(n.left) * self.visit(n.right)
 
     def visit_Div(self, n: Div) -> float:
-        self.visit(n.left) / self.visit(n.right)
+        return self.visit(n.left) / self.visit(n.right)
 
 
 if __name__ == "__main__":
