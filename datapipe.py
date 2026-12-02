@@ -13,7 +13,7 @@ def iter_files(top: Path, pat: str) -> Iterator[Path]:
     for dirpath, _, filenames in os.walk(top):
         for name in filenames:
             if re.search(pat, name):
-                yield Path(join(dirpath, name))
+                yield Path(os.path.join(dirpath, name))
 
 
 def iter_open(files: Iterator[Path]) -> Iterator[TextIO]:
