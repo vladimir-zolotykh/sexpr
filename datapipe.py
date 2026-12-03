@@ -41,6 +41,9 @@ def iter_lines(lines: Iterator[str], pat: str) -> str:
 
 if __name__ == "__main__":
     for line in iter_lines(
-        iter_joined(iter_open(iter_files("www", pat="0108.bz2"))), pat="200 12382"
+        # iter_joined(iter_open(iter_files("www", pat="0108.bz2"))), pat="200 12382"
+        # iter_joined(iter_open(iter_files("www", pat="-test"))),
+        iter_joined(iter_open(iter_files("www", pat="-test"))),
+        pat="ieh",
     ):
-        print(line)
+        print(line, end="")
