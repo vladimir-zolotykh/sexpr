@@ -34,15 +34,16 @@ def iter_joined(files: Iterator[TextIO]) -> Iterator[str]:
         yield from file
 
 
-def iter_lines(lines: Iterator[str], pat: str) -> str:
+def iter_lines(lines: Iterator[str], pat: str) -> Iterator[str]:
     for line in lines:
         if re.search(pat, line):
             yield line
 
 
 def test_108bz2_12382(capsys):
+    # one matching line pat="200 12382" in the log file which name ends with "0108.bz2"
     for line in iter_lines(
-        iter_joined(iter_open(iter_files("www", pat="0108.bz2"))), pat="200 12382"
+        iter_joined(iter_open(iter_files(Path("www"), pat="0108.bz2"))), pat="200 12382"
     ):
         print(line, end="")
     assert capsys.readouterr().out == dedent(
@@ -54,7 +55,7 @@ def test_108bz2_12382(capsys):
 
 def test_newly_made_log(capsys):
     for line in iter_lines(
-        iter_joined(iter_open(iter_files("www", pat="-test"))),
+        iter_joined(iter_open(iter_files(Path("www"), pat="-test"))),
         pat="ieh",
     ):
         print(line, end="")
@@ -71,6 +72,6 @@ def test_newly_made_log(capsys):
 
 if __name__ == "__main__":
     for line in iter_lines(
-        iter_joined(iter_open(iter_files("www", pat="0108.bz2"))), pat="200 12382"
+        iter_joined(iter_open(iter_files(Path("www"), pat="0108.bz2"))), pat="200 12382"
     ):
         print(line, end="")
