@@ -70,6 +70,20 @@ def test_newly_made_log(capsys):
     )
 
 
+def print_lines():
+    for line in iter_lines(
+        iter_joined(iter_open(iter_files(Path("www"), pat="0108.bz2"))), pat="200 12382"
+    ):
+        print(line, end="")
+
+
+def count_bytes():
+    g = iter_lines(
+        iter_joined(iter_open(iter_files(Path("www"), pat="0108.bz2"))), pat="200 12382"
+    )
+    return sum((lambda x: 0 if x == "-" else int(x))(s.rsplit(None, 1)[0]) for s in g)
+
+
 if __name__ == "__main__":
     for line in iter_lines(
         iter_joined(iter_open(iter_files(Path("www"), pat="0108.bz2"))), pat="200 12382"
