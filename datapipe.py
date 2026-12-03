@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import gzip
 import bz2
+from textwrap import dedent
 
 
 def iter_files(top: Path, pat: str) -> Iterator[Path]:
@@ -39,11 +40,37 @@ def iter_lines(lines: Iterator[str], pat: str) -> str:
             yield line
 
 
-if __name__ == "__main__":
+def test_108bz2_12382(capsys):
     for line in iter_lines(
-        # iter_joined(iter_open(iter_files("www", pat="0108.bz2"))), pat="200 12382"
-        # iter_joined(iter_open(iter_files("www", pat="-test"))),
+        iter_joined(iter_open(iter_files("www", pat="0108.bz2"))), pat="200 12382"
+    ):
+        print(line, end="")
+    assert capsys.readouterr().out == dedent(
+        """\
+125.25.238.64 - - [24/Feb/2008:01:04:49 -0600] "GET /ply/bookplug.gif HTTP/1.1" 200 12382
+"""
+    )
+
+
+def test_newly_made_log(capsys):
+    for line in iter_lines(
         iter_joined(iter_open(iter_files("www", pat="-test"))),
         pat="ieh",
+    ):
+        print(line, end="")
+    assert capsys.readouterr().out == dedent(
+        """\
+140.180.132.213 - - [24/Feb/2008:00:08:59 -0600] "GET /ieh/ply.html HTTP/1.1" 200 97238
+75.54.118.139 - - [24/Feb/2008:00:16:10 -0600] "GET /ieh/index.html HTTP/1.1" 200 8018
+125.25.238.64 - - [24/Feb/2008:01:04:47 -0600] "GET /ieh/ HTTP/1.1" 200 8018
+124.179.114.61 - - [24/Feb/2008:01:55:57 -0600] "GET /ieh/ HTTP/1.1" 200 8018
+122.117.168.219 - - [24/Feb/2008:02:15:15 -0600] "GET /ieh/ply.html HTTP/1.1" 200 97238
+"""
+    )
+
+
+if __name__ == "__main__":
+    for line in iter_lines(
+        iter_joined(iter_open(iter_files("www", pat="0108.bz2"))), pat="200 12382"
     ):
         print(line, end="")
