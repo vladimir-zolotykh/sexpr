@@ -23,7 +23,6 @@ def arg1dispatch(func):
     def register(val):
         def decorate(func):
             registry[val] = func
-            return func
 
         return decorate
 
@@ -34,8 +33,9 @@ def arg1dispatch(func):
 
 
 @arg1dispatch
-def qualify(x, *args, **kwargs):
+def qualify(x):
     print(f"{x} unregonized value")
+    return x
 
 
 @qualify.register("hello")
