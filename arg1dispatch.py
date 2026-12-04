@@ -5,20 +5,27 @@ from functools import wraps
 
 
 def arg1dispatch(func):
+    default = func
     registry = {}
 
     def dispatch(x):
+        if x not in registry:
+            return default
         func = registry[x]
         return func
-
-    def register(val, method):
-        registry[val] = method
 
     @wraps(func)
     def wrapper(x):
         func = dispatch(x)
         res = func(x)
         return res
+
+    def register(val):
+        def decorate(func):
+            registry[val] = func
+            return func
+
+        return decorate
 
     wrapper.register = register
     wrapper.registry = registry
@@ -34,20 +41,23 @@ def qualify(x, *args, **kwargs):
 @qualify.register("hello")
 def _(x):
     print(f"{x} is string `hello'")
+    return x
 
 
-@qualify.register({"a": 1})
+@qualify.register(3.14)
 def _(x):
-    print(f"{x} is a dict")
+    print(f"{x} is a float")
+    return x
 
 
 @qualify.register(14)
 def _(x):
     print(f"{x} is number 14")
+    return x
 
 
 if __name__ == "__main__":
     qualify(14)
     qualify("hello")
-    qualify({"a": 1})
+    qualify(3.14)
     qualify(20)
