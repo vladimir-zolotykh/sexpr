@@ -8,6 +8,8 @@ import re
 import gzip
 import bz2
 from textwrap import dedent
+import argparse
+import argcomplete
 
 
 def iter_files(top: Path, pat: str) -> Iterator[Path]:
@@ -70,22 +72,28 @@ def test_newly_made_log(capsys):
     )
 
 
-def print_lines():
-    for line in iter_lines(
-        iter_joined(iter_open(iter_files(Path("www"), pat="0108.bz2"))), pat="200 12382"
-    ):
-        print(line, end="")
-
-
-def count_bytes():
-    g = iter_lines(
-        iter_joined(iter_open(iter_files(Path("www"), pat="0108.bz2"))), pat="200 12382"
-    )
-    return sum((lambda x: 0 if x == "-" else int(x))(s.rsplit(None, 1)[0]) for s in g)
-
+parser = argparse.ArgumentParser(
+    description="Run print_lines or count_bytes",
+    formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+)
+parser.add_argument("--iter-files-pat", default="0108.bz2")
+parser.add_argument("--iter-lines-pat", default="200 12382")
+parser.add_argument("--print-lines", action="store_true")
+parser.add_argument("--count-bytes", action="store_true")
 
 if __name__ == "__main__":
-    for line in iter_lines(
-        iter_joined(iter_open(iter_files(Path("www"), pat="0108.bz2"))), pat="200 12382"
-    ):
-        print(line, end="")
+    argcomplete.autocomplete(parser)
+    args = parser.parse_args()
+    if not (args.print_lines or args.count_bytes):
+        args.print_lines = True
+    g: Iterator[str] = iter_lines(
+        iter_joined(iter_open(iter_files(Path("www"), pat=args.iter_files_pat))),
+        pat=args.iter_lines_pat,
+    )
+    if args.print_lines:
+        for line in g:
+            print(line, end="")
+    if args.count_bytes:
+        print(
+            sum((lambda x: 0 if x == "-" else int(x))(s.rsplit(None, 1)[1]) for s in g)
+        )
