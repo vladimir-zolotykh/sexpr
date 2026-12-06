@@ -2,13 +2,15 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from operator import itemgetter
+import pytest
+import textwrap
 
 
 class TupleMeta(type):
-    def __init__(cls, clsname, bases, clsdict):
-        super().__init__(clsname, bases, clsdict)
+    def __new__(mcls, clsname, bases, clsdict):
         for k, name in enumerate(clsdict.get("_fields", [])):
-            setattr(cls, name, property(itemgetter(k)))
+            clsdict[name] = property(itemgetter(k))
+        return super().__new__(mcls, clsname, bases, clsdict)
 
 
 class Tuple(tuple, metaclass=TupleMeta):
@@ -20,6 +22,21 @@ class Tuple(tuple, metaclass=TupleMeta):
 
 class Person(Tuple):
     _fields = ["name", "age", "salary"]
+
+
+def test_person(capsys):
+    bob = Person("Bob", 37, 12000)
+    print(bob)
+    assert capsys.readouterr().out == textwrap.dedent(
+        """\
+('Bob', 37, 12000)
+    """
+    )
+
+
+def test_person_typeerror():
+    with pytest.raises(TypeError, match="Person gets exactly 3 arguments"):
+        Person("Bob", 37)
 
 
 if __name__ == "__main__":
