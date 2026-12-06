@@ -30,6 +30,7 @@ class Connection(metaclass=MultiMeta):
         raise TypeError("already open")
 
     def open(self, state: Closed):  # noqa: F811
+        print("opening")
         self.set_open()
 
     def read(self, state: Open):  # noqa: F811
@@ -38,13 +39,14 @@ class Connection(metaclass=MultiMeta):
     def read(self, state: Closed):  # noqa: F811
         raise TypeError("cannot read closed connection")
 
-    def write(self, state: Open):  # noqa: F811
+    def write(self, state: Open, data: str):  # noqa: F811
         print("writing")
 
-    def write(self, state: Closed):  # noqa: F811
+    def write(self, state: Closed, data: str):  # noqa: F811
         raise TypeError("cannot write closed connection")
 
     def close(self, state: Open):  # noqa: F811
+        print("closing")
         self.set_closed()
 
     def close(self, state: Closed):  # noqa: F811
@@ -54,8 +56,12 @@ class Connection(metaclass=MultiMeta):
 if __name__ == "__main__":
     c = Connection()
     print(c.state)
-    c.read()  # TypeError: cannot read closed connection
-    c.open()  # reading
-    c.write("hello")  # writing
-    c.close()
+    try:
+        c.read(c.state)  # TypeError: cannot read closed connection
+    except TypeError as exc:
+        print(exc)
+    c.open(c.state)
+    c.read(c.state)
+    c.write(c.state, "hello")  # writing
+    c.close(c.state)
     print(c.state)
