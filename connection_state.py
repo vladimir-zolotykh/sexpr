@@ -12,7 +12,7 @@ class Connection:
 
     def __getattr__(self, name):
         if name in ("open", "close", "read", "write"):
-            if self.state.hasattr(name):
+            if hasattr(self.state, name):
                 return getattr(self.state, name)
             else:
                 raise AttributeError(
