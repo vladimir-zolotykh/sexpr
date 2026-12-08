@@ -6,11 +6,13 @@ from multidispatch import MultiMeta
 
 
 class State:
-    pass
+    def __repr__(self):
+        return type(self).__name__
 
 
 class Open(State):
-    pass
+    def __repr__(self):
+        return type(self).__name__
 
 
 class Closed(State):
@@ -75,4 +77,4 @@ if __name__ == "__main__":
     c.read()
     c.write("hello")  # writing
     c.close()
-    print(c)
+    print(c.state)
