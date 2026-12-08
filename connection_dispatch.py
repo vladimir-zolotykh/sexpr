@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from functools import partial
+from textwrap import dedent
 from multidispatch import MultiMeta
 
 
@@ -64,6 +65,31 @@ class Connection:
                 return partial(getattr(self._conn, name), self.state)
             else:
                 raise AttributeError(f"{self._conn!r} object has no attribute {name!r}")
+
+
+def test_connection(capsys):
+    c = Connection()
+    print(c.state)
+    try:
+        c.read()  # TypeError: cannot read closed connection
+    except TypeError as exc:
+        print(exc)
+    c.open()
+    c.read()
+    c.write("hello")  # writing
+    c.close()
+    print(c.state)
+    assert capsys.readouterr().out == dedent(
+        """\
+Closed
+cannot read closed connection
+opening
+reading
+writing 'hello'
+closing
+Closed
+"""
+    )
 
 
 if __name__ == "__main__":
