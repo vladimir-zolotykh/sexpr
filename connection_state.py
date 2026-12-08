@@ -63,7 +63,10 @@ class Closed(State):
 if __name__ == "__main__":
     c = Connection()
     print(c)
-    c.read()
+    try:
+        c.read()
+    except RuntimeError as exc:
+        print(exc)
     c.open()
     c.read()
     c.write()
