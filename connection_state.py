@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+from functools import partial
 import textwrap
 
 
@@ -14,17 +15,14 @@ class Connection:
     def set_state(self, new):
         self.state = new
 
-    def open(self):
-        return self.state.open(self)
-
-    def close(self):
-        return self.state.close(self)
-
-    def read(self):
-        return self.state.read(self)
-
-    def write(self, data):
-        return self.state.write(self, data)
+    def __getattr__(self, name):
+        if name in ("open", "close", "read", "write"):
+            if hasattr(self.state, name):
+                return partial(getattr(self.state, name), self)
+            else:
+                raise AttributeError(
+                    f"{type(self).__name__!r} object has no attribute {name!r}"
+                )
 
 
 class State:
