@@ -12,6 +12,7 @@ class Connection:
 
     def __getattr__(self, name):
         if name in ("open", "close", "read", "write"):
+            print(f"{name = }")
             if hasattr(self.state, name):
                 return getattr(self.state, name)
             else:
@@ -67,6 +68,7 @@ if __name__ == "__main__":
         c.read()
     except RuntimeError as exc:
         print(exc)
+    # c: <class Connection>
     c.open()
     c.read()
     c.write()
