@@ -35,7 +35,7 @@ class _Connection(metaclass=MultiMeta):
         raise TypeError("cannot read closed connection")
 
     def write(self, state: Open, data: str):  # noqa: F811
-        print("writing")
+        print(f"writing {data!r}")
 
     def write(self, state: Closed, data: str):  # noqa: F811
         raise TypeError("cannot write closed connection")
