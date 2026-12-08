@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+from functools import partial
 from multidispatch import MultiMeta
 
 
@@ -16,22 +17,16 @@ class Closed(State):
     pass
 
 
-class Connection(metaclass=MultiMeta):
-    def __init__(self, state: State = Closed()):
-        self.state = state
-
-    def set_open(self):
-        self.state = Open()
-
-    def set_closed(self):
-        self.state = Closed()
+class _Connection(metaclass=MultiMeta):
+    def __init__(self, set_state):
+        self.set_state = set_state
 
     def open(self, state: Open):
         raise TypeError("already open")
 
     def open(self, state: Closed):  # noqa: F811
         print("opening")
-        self.set_open()
+        self.set_state(Open())
 
     def read(self, state: Open):  # noqa: F811
         print("reading")
@@ -47,21 +42,37 @@ class Connection(metaclass=MultiMeta):
 
     def close(self, state: Open):  # noqa: F811
         print("closing")
-        self.set_closed()
+        self.set_state(Closed())
 
     def close(self, state: Closed):  # noqa: F811
         raise TypeError("cannot close closed connection")
+
+
+class Connection:
+    def __init__(self, state: State = Closed()):
+        self.state = state
+        self._conn = _Connection(self.set_state)
+
+    def set_state(self, new):
+        self.state = new
+
+    def __getattr__(self, name):
+        if name in ("open", "close", "read", "write"):
+            if hasattr(self._conn, name):
+                return partial(getattr(self._conn, name), self.state)
+            else:
+                raise AttributeError(f"{self._conn!r} object has no attribute {name!r}")
 
 
 if __name__ == "__main__":
     c = Connection()
     print(c.state)
     try:
-        c.read(c.state)  # TypeError: cannot read closed connection
+        c.read()  # TypeError: cannot read closed connection
     except TypeError as exc:
         print(exc)
-    c.open(c.state)
-    c.read(c.state)
-    c.write(c.state, "hello")  # writing
-    c.close(c.state)
-    print(c.state)
+    c.open()
+    c.read()
+    c.write("hello")  # writing
+    c.close()
+    print(c)
