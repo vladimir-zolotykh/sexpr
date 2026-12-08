@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+import textwrap
 
 
 class Connection:
     def __init__(self):
         self.state = Closed
 
+    def __repr__(self):
+        return f"Connection({self.state.__name__})"
+
     def set_state(self, new):
         self.state = new
 
-    def __getattr__(self, name):
-        if name in ("open", "close", "read", "write"):
-            print(f"{name = }")
-            if hasattr(self.state, name):
-                return getattr(self.state, name)
-            else:
-                raise AttributeError(
-                    f"{type(self).__name__!r} object has no attribute {name!r}"
-                )
+    def open(self):
+        return self.state.open(self)
+
+    def close(self):
+        return self.state.close(self)
+
+    def read(self):
+        return self.state.read(self)
+
+    def write(self, data):
+        return self.state.write(self, data)
 
 
 class State:
@@ -26,39 +32,67 @@ class State:
 
 
 class Open(State):
-    @classmethod
+    @staticmethod
     def open(conn):
         raise RuntimeError("cannot open open connection")
 
-    @classmethod
+    @staticmethod
     def close(conn):
+        print(f"close {conn}")
         conn.set_state(Closed)
 
-    @classmethod
+    @staticmethod
     def read(conn):
         print(f"read {conn}")
 
-    @classmethod
+    @staticmethod
     def write(conn, data):
         print(f"write {data} to {conn}")
 
 
 class Closed(State):
-    @classmethod
+    @staticmethod
     def open(conn):
+        print(f"open {conn}")
         conn.set_state(Open)
 
-    @classmethod
+    @staticmethod
     def close(conn):
         raise RuntimeError("cannon close")
 
-    @classmethod
+    @staticmethod
     def read(conn):
         raise RuntimeError("cannot read closed connection")
 
-    @classmethod
+    @staticmethod
     def write(conn, data):
         raise RuntimeError("cannot write closed connection")
+
+
+def test_connection(capsys):
+    c = Connection()
+    print(c)
+    try:
+        c.read()
+    except RuntimeError as exc:
+        print(exc)
+    # c: <class Connection>
+    c.open()
+    c.read()
+    c.write("hello!")
+    c.close()
+    print(c)
+    assert capsys.readouterr().out == textwrap.dedent(
+        """\
+Connection(Closed)
+cannot read closed connection
+open Connection(Closed)
+read Connection(Open)
+write hello! to Connection(Open)
+close Connection(Open)
+Connection(Closed)
+"""
+    )
 
 
 if __name__ == "__main__":
@@ -71,6 +105,6 @@ if __name__ == "__main__":
     # c: <class Connection>
     c.open()
     c.read()
-    c.write()
+    c.write("hello!")
     c.close()
     print(c)
