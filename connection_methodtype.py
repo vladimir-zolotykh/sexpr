@@ -13,6 +13,7 @@ class Connection:
 
     def update_methods(self, state: type[State]):
         for name in ("open", "close", "read", "write"):
+            # self.name = MethodType(state.name, self)
             MethodType(state.name, self)
 
 
