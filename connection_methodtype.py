@@ -3,6 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from types import MethodType
 from enum import Enum
+from functools import partial
 
 
 State = Enum("State", ["OPEN", "CLOSED"])
@@ -42,8 +43,8 @@ class Connection:
         self.update_methods()
 
     def update_methods(self):
-        def _error(conn):
-            raise RuntimeError
+        def _error(conn, msg="some error"):
+            raise RuntimeError(msg)
 
         if self.state == State.OPEN:
             self.open = MethodType(_error, self)
@@ -53,7 +54,9 @@ class Connection:
         else:
             self.open = MethodType(open, self)
             self.close = MethodType(_error, self)
-            self.read = MethodType(_error, self)
+            self.read = MethodType(
+                lambda conn, msg="cannot read": _error(conn, msg), self
+            )
             self.write = MethodType(_error, self)
 
 
