@@ -32,7 +32,8 @@ def test_connection_cannot_read():
 def test_connection_cannot_write():
     c = Connection()
     with pytest.raises(
-        RuntimeError, match=re.escape("cannot write Connection(State.CLOSED)")
+        RuntimeError,
+        match=re.escape("cannot write 'hello' to Connection(State.CLOSED)"),
     ):
         c.write("hello")
 

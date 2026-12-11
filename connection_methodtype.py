@@ -48,19 +48,23 @@ class Connection:
             self.open = MethodType(
                 lambda conn: _error(conn, f"already open {conn}"), self
             )
-            self.close = MethodType(close, self)
-            self.read = MethodType(read, self)
-            self.write = MethodType(write, self)
+            for func in (close, read, write):
+                setattr(self, func.__name__, MethodType(func, self))
         else:
             self.open = MethodType(open, self)
-            self.close = MethodType(
-                lambda conn: _error(conn, f"already closed {conn}"), self
-            )
-            self.read = MethodType(
-                lambda conn: _error(conn, f"cannot read {conn}"), self
-            )
+            for name, s in zip(
+                ("close", "read"),
+                ("already closed", "cannot read"),
+            ):
+                setattr(
+                    self,
+                    name,
+                    MethodType(lambda conn, m=s: _error(conn, f"{m} {conn}"), self),
+                )
+
             self.write = MethodType(
-                lambda conn, msg: _error(conn, f"cannot write {conn}"), self
+                lambda conn, data: _error(conn, f"cannot write {data!r} to {conn}"),
+                self,
             )
 
 
