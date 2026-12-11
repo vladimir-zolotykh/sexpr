@@ -43,21 +43,27 @@ class Connection:
         self.update_methods()
 
     def update_methods(self):
-        def _error(conn, msg="some error"):
+        def _error(conn, msg):
             raise RuntimeError(msg)
 
         if self.state == State.OPEN:
-            self.open = MethodType(_error, self)
+            self.open = MethodType(
+                lambda conn: _error(conn, f"already open {conn}"), self
+            )
             self.close = MethodType(close, self)
             self.read = MethodType(read, self)
             self.write = MethodType(write, self)
         else:
             self.open = MethodType(open, self)
-            self.close = MethodType(_error, self)
+            self.close = MethodType(
+                lambda conn: _error(conn, f"already closed {conn}"), self
+            )
             self.read = MethodType(
                 lambda conn: _error(conn, f"cannot read {conn}"), self
             )
-            self.write = MethodType(_error, self)
+            self.write = MethodType(
+                lambda conn: _error(conn, f"cannot write {conn}"), self
+            )
 
 
 if __name__ == "__main__":
