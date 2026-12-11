@@ -9,14 +9,14 @@ class TupleMeta(type):
         schema = clsdict.get("schema", [])
         for index, name in enumerate(schema):
             clsdict[name] = property(itemgetter(index))
-        return super().__new__(clsname, bases, clsdict)
+        return super().__new__(mcls, clsname, bases, clsdict)
 
 
 class Tuple(tuple, metaclass=TupleMeta):
     def __new__(cls, *args, **kwargs):
         if (n := len(cls.schema)) != len(args):
             raise TypeError(f"{cls} gets {n} arguments")
-        return super().__new__(args)
+        return super().__new__(cls, args)
 
 
 class Exercise(Tuple):
@@ -25,4 +25,4 @@ class Exercise(Tuple):
 
 if __name__ == "__main__":
     squat = Exercise("squat", 80.0, 2)
-    print(squat)
+    print(squat.name, squat.weight, squat.reps)
