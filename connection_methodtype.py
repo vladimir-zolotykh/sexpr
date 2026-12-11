@@ -55,8 +55,7 @@ class Connection:
             self.open = MethodType(open, self)
             self.close = MethodType(_error, self)
             self.read = MethodType(
-                lambda conn, msg="cannot read": _error(conn, f"cannot read {conn}"),
-                self,
+                lambda conn: _error(conn, f"cannot read {conn}"), self
             )
             self.write = MethodType(_error, self)
 
